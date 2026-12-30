@@ -19,7 +19,7 @@
     },
 
     {
-      "src": "^/palpitacomilharprime/?$",
+      "src": "^/(milharprime|palpitacomilharprime)/?$",
       "dest": "/palpitacomilharprime/index.html"
     },
 
