@@ -104,7 +104,7 @@ const PRODUCT_DESTINATIONS =
       "/loterias/",
 
     [PRODUCT_MILHAR_PRIME]:
-      "/palpitacomilharprime/",
+      "/milharprime",
   });
 
 
@@ -850,7 +850,19 @@ export default function App() {
       setGuestMode(true);
       await loginAnonymous();
       markSessionGuest();
-      navigate("/", { replace: true });
+
+      const targetProduct =
+        productFromSearch(window.location.search) ||
+        safeReadSelectedProduct() ||
+        PRODUCT_JB;
+
+      safeWriteSelectedProduct(targetProduct);
+
+      if (targetProduct !== PRODUCT_JB) {
+        window.location.replace(PRODUCT_DESTINATIONS[targetProduct]);
+      } else {
+        navigate("/", { replace: true });
+      }
     } catch (error) {
       setGuestMode(false);
 
