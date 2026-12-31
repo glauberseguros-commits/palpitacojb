@@ -1048,7 +1048,17 @@ export default function App() {
     if (!userAuthReady) return;
 
     // A navegacao publica nao depende da assinatura.
-    if (guestAccess) return;
+    if (guestAccess) {
+      if (
+        firebaseUser?.isAnonymous === true &&
+        cleanPathname(location?.pathname) === "/login" &&
+        queryProduct &&
+        queryProduct !== PRODUCT_JB
+      ) {
+        redirectToSelectedProduct(queryProduct, navigate);
+      }
+      return;
+    }
 
     const pathScreen =
       pathToScreen(location?.pathname);

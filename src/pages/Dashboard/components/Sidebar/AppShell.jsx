@@ -525,6 +525,30 @@ export default function AppShell({ active, onNavigate, onLogout, children }) {
           {menuAccount.map(renderMenuButton)}
 
           <button
+            type="button"
+            title="Voltar ao Portal"
+            aria-label="Voltar ao Portal"
+            style={{ ...UI.btn(false), flexShrink: 0 }}
+            onClick={() => window.location.assign("/")}
+          >
+            <span style={UI.btnHoverHint} />
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 14l-5-5 5-5" />
+              <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+            </svg>
+          </button>
+
+          <button
             onClick={() => handleNavigate("__LOGOUT__")}
             title={isGuest ? "Sair do Preview" : "Sair"}
             style={UI.btn(false)}
