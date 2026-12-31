@@ -1,12 +1,36 @@
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, authReady } from "./services/firebase.js";
 import { loginAnonymous } from "./services/auth.js";
-import {
-    bootstrapAuthorizedAccess
-} from "./services/accessFlow.js";
+import { bootstrapAuthorizedAccess, closeAuthoritativeAccess } from "./services/accessFlow.js";
 
 const PRODUCTS = new Set(["milhar-prime", "loterias"]);
 const GUEST_KEY = "pp_public_guest_v1";
+
+let loggingOut = false;
+
+export async function logoutPalpitacoProduct() {
+    if (loggingOut) return;
+    loggingOut = true;
+
+    try {
+        await authReady;
+
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+            try {
+                await closeAuthoritativeAccess();
+            } catch (error) {
+                console.warn("Access close:", error);
+            }
+        }
+
+        window.sessionStorage.removeItem(GUEST_KEY);
+        await signOut(auth);
+        window.location.replace("/");
+    } catch (error) {
+        loggingOut = false;
+        throw error;
+    }
+}
 
 export async function mountPalpitacoProduct(product, mount) {
     if (!PRODUCTS.has(product)) {
@@ -35,7 +59,7 @@ export async function mountPalpitacoProduct(product, mount) {
     await authReady;
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-        const current = ++revision;
+        if (loggingOut) return; const current = ++revision;
 
         unmount();
 
